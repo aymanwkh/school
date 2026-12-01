@@ -1,13 +1,15 @@
 <v-container fluid>
-  <page-title title="قائمة الصفحات" add-link="/home/pageedit" search @@open-search="handleSearch"></page-title>
-  <v-data-table :headers="headers" hide-default-footer :items="pages">
+  <page-title title="قائمة الصفحات" add-link="/home/pageedit" issearch @@search="search"></page-title>
+  <v-sheet border rounded>
+  <v-data-table :headers="headers" hide-default-footer :items="pages" density="compact">
     <template v-slot:item.name="{ item }">
-      <v-chip :text="item.name" size="small" label :href="'/home/pageinfo/' + item.id"></v-chip>
+      <v-chip :text="item.name" size="small" label :href="'/home/pageinfo/' + item.id" color="primary" variant="tonal"></v-chip>
     </template>
     <template v-slot:no-data>
       <h6>لا يوجد بيانات</h6>
     </template>
   </v-data-table>
+  </v-sheet>
   <v-dialog v-model="dialog" max-width="500">
     <v-card title="search">
       <template v-slot:text>
@@ -38,23 +40,18 @@
 </v-container>
 @section Scripts {
   <script>
-    const message = @Json.Serialize(TempData["message"]);
-                console.log('message  =', message)
     const pages = ref([])
     const dialog = shallowRef(false)
     const formModel = ref({
       name: '',
       path: '',
     })
-    function add() {
-      window.location.href = "/home/pageedit"
-    }
     const headers = [
       { title: 'الرقم', key: 'id', align: 'start' },
       { title: 'الاسم', key: 'name', align: 'start' },
       { title: 'المسار', key: 'path', align: 'start' },
     ]
-    async function search() {
+    async function dosearch() {
       const response = await fetch('/home/searchPage', {
         method: 'POST', // Specify the method
         headers: {
@@ -67,56 +64,8 @@
         dialog.value = false
       }
     }
-    function handleSearch() {
-      console.log('search .....')
+    function search() {
       dialog.value = true
-    }
-    async function remove() {
-      const response = await fetch('/home/deletePage/' + formModel.value.id, {
-        method: 'DELETE'
-      })
-      if (response.ok) {
-        pages.value = await response.json()
-        dialog.value = false
-        showSnackbar('Deleted successfully')
-        alert.value = true
-      }
-    }
-    async function addPage() {
-      const response = await fetch('/home/addPage', {
-        method: 'POST', // Specify the method
-        headers: {
-          'Content-Type': 'application/json', // Indicate the content type
-        },
-        body: JSON.stringify(formModel.value), // Convert the data to a JSON string
-      })
-      if (response.ok) {
-        pages.value = await response.json()
-        msg('Added successfuly')
-        alert.value = true
-      }
-    }
-    async function editPage() {
-      const response = await fetch('/home/editPage', {
-        method: 'POST', // Specify the method
-        headers: {
-          'Content-Type': 'application/json', // Indicate the content type
-        },
-        body: JSON.stringify(formModel.value), // Convert the data to a JSON string
-      })
-      if (response.ok) {
-        pages.value = await response.json()
-        showSnackbar('Editted successfuly')
-        alert.value = true
-      }
-    }
-    async function save() {
-      if (isEditing.value) {
-        await editPage()
-      } else {
-        await addPage()
-      }
-      dialog.value = false
     }
 
     function main() {
@@ -126,8 +75,7 @@
         pages.value = await response.json()
       })
       return {
-        pages, headers, formModel, add, save,
-        remove, dialog, search, handleSearch
+        pages, headers, formModel, dialog, search, dosearch
       }
     }
   </script>

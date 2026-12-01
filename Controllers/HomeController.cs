@@ -119,19 +119,15 @@ public class HomeController : Controller
         using var connection = CreateConnection();
         var sql = pageInfo.id == 0 ? "insert into pages (name, path) values (@name, @path)" : "update pages set name = @name, path = @path where id = @id";
         await connection.ExecuteAsync(sql, pageInfo);
-        ViewData["message"] = "تم التخزين بنجاح";
-        
-        return RedirectToAction("PageList");
+        return RedirectToAction("pageList"); 
     }
    [HttpDelete]
   public async Task<IActionResult> DeletePage(int id)
   {
       using var connection = CreateConnection();
       var sql = "delete from pages where id = @id";
-      await connection.ExecuteAsync(sql, id);
-      sql = "SELECT id, name, path FROM pages order by id";
-      var result = await connection.QueryAsync<PageInfo>(sql);
-      return Ok(result);
+      await connection.ExecuteAsync(sql, new { id });
+      return RedirectToAction("PageList"); 
   }
     public async Task<IActionResult> AddClass(ClassInfo classInfo)
     {

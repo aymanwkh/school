@@ -62,8 +62,10 @@
                     body: JSON.stringify(page.value), // Convert the data to a JSON string
                 })
                 loading.value = false
-                console.log('resp == ', response)
-                if (response.redirected) window.location.href = response.url
+                if (response.ok) {
+                    sessionStorage.setItem("flashMessage", 'تم التخزين بنجاح');
+                    window.location.href = response.url
+                }
             }
 
         }

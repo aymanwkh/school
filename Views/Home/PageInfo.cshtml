@@ -1,5 +1,5 @@
 <v-container fluid>
-    <page-title title="معلومات الصفحة" :edit-link="'/home/pageedit/' + id" remove></page-title>
+    <page-title title="معلومات الصفحة" :edit-link="'/home/pageedit/' + id" isremove @@remove="remove"></page-title>
     <v-row density="compact">
         <display label="الاسم" :value="page.name" long></display>
         <display label="المسار" :value="page.path" long></display>
@@ -15,13 +15,24 @@
             name: '',
             path: ''
         })
+        async function remove() {
+            const isConfirmed = await showConfirm("هل انت متأكد؟")
+            if (!isConfirmed) return
+            const response = await fetch('/home/deletePage/' + id, {
+                method: 'DELETE', // Specify the method
+            })
+            if (response.ok) {
+                sessionStorage.setItem("flashMessage", 'تم الحذف بنجاح');
+                window.location.href = response.url
+            }
+        }
         function main() {
 
             onMounted(async () => {
                 const response = await fetch('/home/getPageInfo/' + id)
                 page.value = await response.json()
             })
-            return { page, id }
+            return { page, id, remove }
         }
     </script>
 }

@@ -4,7 +4,7 @@
 // Write your JavaScript code.
 const app = Vue.createApp({
   setup() {
-    return { snackbar, msg, error, ...main() }
+    return { snackbar, msg, error, confirm, showConfirm, disagree, agree, ...main() }
   }
 })
 app.config.warnHandler = (msg, instance, trace) => {
@@ -33,23 +33,14 @@ const Display = {
     },
   },
   template: `
-  <v-col :md="long ? 12 : 6" cols="12" class="my-0">
-
-  <v-list lines="one" density="compact">
-      <v-list-item class="border-b">
-        <!-- Label on the left -->
-        <v-list-item-title class="text-body-2 text-medium-emphasis">
-          {{label}}
-        </v-list-item-title>
-
-        <!-- Value on the right using the append slot -->
-        <template #append>
-          <v-chip v-if="!!path" size="small" label>{{value}}</v-chip>
-          <span v-else>{{value}}</span>
-        </template>
-      </v-list-item>
-    </v-list>
-    </v-col>
+<v-col :md="long ? 12 : 6" cols="12">
+   <div class="d-flex justify-space-between mx-2">
+       <span class="text-medium-emphasis">{{label}}</span>
+       <v-chip v-if="!!path" size="small" label>{{value}}</v-chip>
+       <span v-else class="font-weight-bold">{{value}}</span>
+     </div>
+     <hr/>
+   </v-col>
   `,
 };
 const DisplayPageTitle = {
@@ -60,42 +51,42 @@ const DisplayPageTitle = {
     editLink: {
       type: String,
     },
-    remove: {
+    isremove: {
       type: Boolean,
     },
     save: {
       type: Boolean,
     },
-    others: {
+    isothers: {
       type: Boolean,
     },
     addLink: {
       type: String,
     },
-    search: {
+    issearch: {
       type: Boolean,
     },
     loading: {
       type: Boolean,
     },
   },
-  emits: ['openSearch'],
+  emits: ['search', 'remove'],
   template: `
     <v-toolbar :title="title" class="mb-2"> 
-      <template v-slot:append v-if="!!editLink || remove || others">
+      <template v-slot:append v-if="!!editLink || isremove || isothers">
       <v-btn icon="mdi-dots-vertical" id="menu-btn"></v-btn>
     </template>
-    <template v-slot:append v-if="!!addLink">
-    <v-btn icon="mdi-text-search-variant" @click="$emit('openSearch')" color="primary">
-      <template v-slot>
-        <v-icon size="24"></v-icon>
-      </template>
-    </v-btn>
-      <v-btn icon="mdi-plus" :href="addLink" color="success">
+    <template v-slot:append>
+      <v-btn icon="mdi-text-search-variant" @click="$emit('search')" color="primary" v-if="issearch">
         <template v-slot>
           <v-icon size="24"></v-icon>
         </template>
       </v-btn>
+        <v-btn icon="mdi-plus" :href="addLink" color="success" v-if="!!addLink">
+          <template v-slot>
+            <v-icon size="24"></v-icon>
+          </template>
+        </v-btn>
     </template>
     <template v-slot:append v-if="save">
       <v-btn icon="mdi-content-save-outline" color="success" type="submit" :loading="loading">
@@ -123,15 +114,15 @@ const DisplayPageTitle = {
         ></v-list-item>
 
         <v-list-item
-          v-if="remove"
+          v-if="isremove"
           append-icon="mdi-trash-can-outline"
           rounded="lg"
           title="حذف"
-          link
+          @click="$emit('remove')"
         ></v-list-item>
 
         <v-list-item
-          v-if="others"
+          v-if="isothers"
           append-icon="mdi-cog"
           rounded="lg"
           title="اخرى"
@@ -139,7 +130,6 @@ const DisplayPageTitle = {
         ></v-list-item>
       </v-list>
     </v-menu>
-
   `,
 };
 

@@ -1,23 +1,23 @@
 ﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - school</title>
     <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/school.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@mdi/font@latest/css/materialdesignicons.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vuetify@4.3.1/dist/vuetify.min.css" />
 </head>
+
 <body>
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">school</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
@@ -26,32 +26,38 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home"
+                               asp-action="Privacy">Privacy</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="PageList">Pages</a>
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home"
+                               asp-action="PageList">Pages</a>
                         </li>
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-            <input type="hidden" value="@TempData["message"]" id="flash-message"/>
+    <input type="hidden" value="@TempData["message"]" id="flash-message" />
 
     <div class="container" id="app">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
-        <v-snackbar
-                v-model="snackbar.show"
-                :color="snackbar.color"
-                :timeout="snackbar.timeout"
-            >
-                {{ snackbar.text }}
-                <template v-slot:actions>
+        <v-snackbar v-model="snackbar.show" :color="snackbar.color" :timeout="snackbar.timeout">
+            {{ snackbar.text }}
+            <template v-slot:actions>
                 <v-btn variant="text" @@click="snackbar.show = false">Close</v-btn>
+            </template>
+        </v-snackbar>
+        <v-dialog v-model="confirm.show" width="auto">
+            <v-card max-width="400" prepend-icon="mdi-update" :text="confirm.text" title="Confirm">
+                <template v-slot:actions>
+                    <v-btn class="ms-auto" text="Cancel" @@click="disagree"></v-btn>
+                    <v-btn class="ms-auto" text="Ok" @@click="agree"></v-btn>
                 </template>
-            </v-snackbar>
+            </v-card>
+        </v-dialog>
     </div>
 
     <footer class="border-top footer text-muted">
@@ -59,12 +65,11 @@
             &copy; 2026 - school - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/vuetify@4.3.1/dist/vuetify.min.js"></script>
     <script src="~/js/msg.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
     <script src="~/js/app.js" asp-append-version="true"></script>
 </body>
+
 </html>
